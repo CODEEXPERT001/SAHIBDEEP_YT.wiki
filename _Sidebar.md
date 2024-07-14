@@ -3,14 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SCI-7 Creator Spring Store</title>
+    <title>Live Stream from Sahibdeep_YT</title>
+    <script src="https://www.youtube.com/iframe_api"></script>
+    <script src="https://apis.google.com/js/api.js"></script>
     <style>
         body {
             font-family: Arial, sans-serif;
             margin: 0;
             padding: 0;
             background-color: #f4f4f4;
-            text-align: center; /* Center align text for better appearance */
+            text-align: center;
         }
         header {
             background-color: #333;
@@ -30,25 +32,113 @@
             bottom: 0;
             width: 100%;
         }
-        a {
-            color: #0066cc;
-            text-decoration: none;
+        #player-container {
+            position: relative;
+            width: 640px; /* Adjust width as needed */
+            height: 360px; /* Adjust height as needed */
+            margin: 0 auto;
         }
-        a:hover {
-            text-decoration: underline;
+        #status {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 1.5rem;
+            color: #333;
         }
     </style>
 </head>
 <body>
     <header>
-        <h1>Welcome to SCI-7 Creator Spring Store</h1>
+        <h1>Live Stream from Sahibdeep_YT</h1>
     </header>
     <main>
-        <p>Click the link below to visit our store:</p>
-        <p><a href="https://sci-7.creator-spring.com" target="_blank">Visit SCI-7 Creator Spring Store</a></p>
+        <div id="player-container">
+            <div id="status">Loading...</div>
+        </div>
     </main>
     <footer>
-        <p>&copy; 2024 SCI-7 Creator Spring</p>
+        <p>&copy; 2024 Sahibdeep_YT</p>
     </footer>
+
+    <script>
+        var channelId = 'UCmFcRm_sBg1kGbKsmZiR1RQ';
+        var apiKey = 'AIzaSyB7pbdWhSBnlQ7Axkd96e0oFY78BisHdzI';
+
+        var player;
+        var checkInterval;
+
+        function onYouTubeIframeAPIReady() {
+            player = new YT.Player('player-container', {
+                height: '360',
+                width: '640',
+                videoId: '',
+                playerVars: {
+                    'autoplay': 1,
+                    'controls': 0,
+                    'showinfo': 0,
+                    'modestbranding': 1,
+                    'rel': 0,
+                    'fs': 0
+                },
+                events: {
+                    'onReady': onPlayerReady,
+                    'onStateChange': onPlayerStateChange
+                }
+            });
+        }
+
+        function onPlayerReady(event) {
+            checkLiveStatus();
+        }
+
+        function onPlayerStateChange(event) {
+            if (event.data == YT.PlayerState.ENDED || event.data == YT.PlayerState.PAUSED) {
+                clearInterval(checkInterval);
+                document.getElementById('status').innerText = 'Stream ended';
+                attemptReconnect();
+            }
+        }
+
+        function checkLiveStatus() {
+            checkInterval = setInterval(function() {
+                gapi.client.youtube.search.list({
+                    part: 'snippet',
+                    channelId: 'UCmFcRm_sBg1kGbKsmZiR1RQ',
+                    eventType: 'live',
+                    type: 'video'
+                }).then(function(response) {
+                    if (response.result.items.length > 0) {
+                        var liveVideoId = response.result.items[0].id.videoId;
+                        player.loadVideoById(liveVideoId);
+                        document.getElementById('status').innerText = 'Live';
+                    } else {
+                        document.getElementById('status').innerText = 'No live stream found';
+                        attemptReconnect();
+                    }
+                }, function(err) {
+                    console.error('Error fetching live status:', err);
+                    attemptReconnect();
+                });
+            }, 1000); // Check every 1 second
+        }
+
+        function attemptReconnect() {
+            setTimeout(function() {
+                checkLiveStatus();
+            }, 1000); // Attempt to reconnect every 1 second
+        }
+
+        // Load the YouTube API and initialize the player
+        function loadYouTubeAPI() {
+            gapi.client.setApiKey(apiKey);
+            gapi.client.load('youtube', 'v3', function() {
+                onYouTubeIframeAPIReady();
+            });
+        }
+
+        // Initialize YouTube API loading
+        loadYouTubeAPI();
+    </script>
 </body>
 </html>
